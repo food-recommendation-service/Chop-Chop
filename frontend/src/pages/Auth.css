@@ -55,6 +55,7 @@
 }
 
 .auth-input {
+  box-sizing: border-box;
   width: 100%;
   padding: 16px;
   border-radius: 10px;

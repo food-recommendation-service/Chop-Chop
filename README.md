@@ -107,6 +107,5 @@ PR을 열면 서버 검사와 화면 빌드가 돌고, Claude가 [리뷰 체크�
 |---|---|
 | 전준성 [@junsung-jeon](https://github.com/junsung-jeon) | 팀장. 추천 파이프라인, FastAPI 서버, React 화면, 로그인 · 검색 기록 |
 | 유혜린 [@hyeren22](https://github.com/hyeren22) | Yelp 데이터 분석, 별점 예측 모델 |
-| 이승훈 | LLM 모델 조사 |
 
 <sub>2026.01 ~ 2026.03</sub>
