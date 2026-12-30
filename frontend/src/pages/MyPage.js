@@ -3,14 +3,6 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./MyPage.css";
 
-const StarDisplay = ({ value }) => (
-  <span className="mp-stars">
-    {[1, 2, 3, 4, 5].map((s) => (
-      <span key={s} className={`mp-star ${s <= value ? "filled" : ""}`}>★</span>
-    ))}
-  </span>
-);
-
 const StarInput = ({ value, onChange }) => {
   const [hovered, setHovered] = useState(0);
   return (
