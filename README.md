@@ -35,17 +35,14 @@ Chop-Chop은 사용자의 현재 위치와 구체적인 상황(Context)을 기�
 <table>
   <tr>
     <td align="center"><img src="https://github.com/identicons/junsung.png" width="150px;" alt="전준성"/></td>
-    <td align="center"><img src="https://github.com/identicons/seunghun.png" width="150px;" alt="이승훈"/></td>
     <td align="center"><img src="https://github.com/identicons/hyerin.png" width="150px;" alt="유혜린"/></td>
   </tr>
   <tr>
     <td align="center"><b>전준성 (Leader)</b></td>
-    <td align="center"><b>이승훈 (AI Engineer)</b></td>
     <td align="center"><b>유혜린 (Data Scientist)</b></td>
   </tr>
   <tr>
     <td align="center">Full Stack & Architecture</td>
-    <td align="center">LLM Optimization & RAG</td>
     <td align="center">Data Analysis & QA</td>
   </tr>
   <tr>
@@ -59,12 +56,6 @@ Chop-Chop은 사용자의 현재 위치와 구체적인 상황(Context)을 기�
       • Git Flow 및 일정 총괄 관리
     </td>
     <td align="left">
-      • Llama-3 <b>모델 경량화(Quantization)</b><br>
-      • <b>KeyBERT</b> 리뷰 키워드 추출 구현<br>
-      • 하이브리드 필터링 알고리즘 개발<br>
-      • 임베딩 벡터 검색 최적화
-    </td>
-    <td align="left">
       • <b>Yelp 데이터셋 분석</b> 및 속성 정의<br>
       • 추천 시스템 <b>RMSE 지표</b> 관리<br>
       • 프롬프트 엔지니어링 전략 수립<br>
@@ -76,12 +67,6 @@ Chop-Chop은 사용자의 현재 위치와 구체적인 상황(Context)을 기�
       <a href="https://github.com/your-github-id">
         <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
       </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/your-github-id">
-        <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
-      </a>
-    </td>
     <td align="center">
       <a href="https://github.com/your-github-id">
         <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
