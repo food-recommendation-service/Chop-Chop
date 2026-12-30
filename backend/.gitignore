@@ -16,3 +16,6 @@ ENV/
 
 # OS generated files
 .DS_Store
+
+# Local database (사용자 계정 · 검색 기록이 들어 있어 올리지 않음)
+*.db
