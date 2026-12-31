@@ -29,7 +29,7 @@ const Login = () => {
   return (
     <div className="auth-container">
       <div className="auth-box">
-        <h1 className="auth-title">Taste Navigator AI</h1>
+        <h1 className="auth-title">ChopChop</h1>
         <p className="auth-subtitle">로그인</p>
 
         {error && <div className="error-message">{error}</div>}

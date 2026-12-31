@@ -1,0 +1,41 @@
+name: Claude
+
+# PR · 이슈 댓글에서 @claude를 부르면 답합니다. 레포 쓰기 권한이 있는 사람만 부를 수 있습니다.
+#   @claude 다시 리뷰해줘      → PR 전체를 다시 리뷰
+#   @claude 이거 왜 이렇게 했어? → 질문에 답변
+#   @claude 이거 고쳐줘         → 같은 PR 브랜치에 커밋
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    if: |
+      contains(github.event.comment.body, '@claude') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --model claude-sonnet-5-6
+            --max-turns 40
+            --allowedTools "Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --append-system-prompt "항상 한국어로 답한다. 리뷰 요청이면 .claude/review-checklist.md 기준으로 PR 전체를 보고, 지난 리뷰에서 지적한 것이 고쳐졌는지도 확인한다. 순서는 한 줄 요약, 머지 판단, 심각도순 발견 사항, 확인하지 못한 것이다."

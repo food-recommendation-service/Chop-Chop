@@ -1,278 +1,293 @@
-# Chop-Chop (찹찹)
-
-> **AI-Powered Smart Dining Recommendation Service**
->
-> "맛집을 찹찹(빠르게) 찾아주고, 재료를 찹찹 썰듯 데이터를 분석합니다."
-
-<br>
-
 <div align="center">
 
-## 🎬 Demo (클릭 시 YouTube 이동)
+# Chop-Chop
 
-[![Chop-Chop 시연 영상](https://img.youtube.com/vi/xnaribUTMJU/0.jpg)](https://www.youtube.com/watch?v=xnaribUTMJU)
+"부모님 모시고 갈 조용한 곳"처럼 상황을 말하면<br />
+근처 식당 3곳과 추천 이유를 알려주는 서비스
 
+![Python](https://img.shields.io/badge/Python-24292f?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-24292f?style=flat-square&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-24292f?style=flat-square&logo=react&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-24292f?style=flat-square&logo=pytorch&logoColor=white)
+![Gemini API](https://img.shields.io/badge/Gemini_API-24292f?style=flat-square&logo=googlegemini&logoColor=white)
+![Google Places](https://img.shields.io/badge/Google_Places-24292f?style=flat-square&logo=googlemaps&logoColor=white)
 
+<a href="https://www.youtube.com/watch?v=xnaribUTMJU"><img src="https://img.youtube.com/vi/xnaribUTMJU/hqdefault.jpg" width="480" alt="Chop-Chop 시연 영상" /></a>
+
+**[시연 영상](https://www.youtube.com/watch?v=xnaribUTMJU)** · **[논문 (KSC 2026)](https://drive.google.com/file/d/1cKNF9PayHIkkS7YF1T1bfldKXN1kU-vB/view?usp=sharing)** · **[실행 방법](#실행)** · **[느낀 점](#느낀-점)**
 
 </div>
 
-## 1. 프로젝트 개요
+---
 
-### 1.1 서비스 소개
-**"지도 앱의 별점만으로는 알 수 없는 '진짜' 맛집을 찾아줍니다."**
+## 어떤 서비스인가요
 
-Chop-Chop은 사용자의 현재 위치와 구체적인 상황(Context)을 기반으로, 가장 적합한 식당을 실시간으로 분석하고 추천해주는 AI 서비스입니다.
-기존의 정적인 데이터베이스 조회 방식에서 벗어나, **Google Maps API**의 실시간 데이터와 LLM(Llama-3, Gemini)의 추론 능력을 결합한 **RAG(Retrieval-Augmented Generation)** 파이프라인을 통해 "지금, 여기"에 딱 맞는 맛집을 제안합니다.
+맛집을 찾을 때 우리는 "평점 4.5 이상 한식"보다 **"부모님 모시고 갈 조용한 곳"**을 떠올립니다. 그런데 지도 앱은 별점과 카테고리로만 찾을 수 있어서, 조용한지, 가족 식사에 맞는지는 리뷰를 하나씩 읽어야 압니다.
 
-### 1.2 프로젝트 목표 (Technical Goals)
-* **실시간 RAG 파이프라인 구축**: 미리 데이터를 적재(Accumulate)하지 않고, 사용자 요청 시점에 Google Maps API를 호출하여 폐업/휴무 이슈가 없는 **100% 실시간 데이터**를 제공합니다.
-* **비용 효율적인 하이브리드 필터링**: API 호출 비용과 LLM 토큰 비용을 절감하기 위해 **Metadata Filtering(Hard)**과 **Vector Similarity(Soft)**를 결합한 다단계 필터링 아키텍처를 설계합니다.
-* **LLM 최적화 및 경량화**: Llama-3 8B 모델을 **Quantization(양자화)** 및 Fine-tuning하여, 로컬 환경에서도 빠르고 정확하게 리뷰 맥락을 파악합니다.
-* **사용자 의도 기반 추론**: 단순 키워드 매칭(Keyword Match)을 넘어, "소개팅 하기 좋은", "부모님 모시고 가기 좋은"과 같은 **추상적 의도(Intent)**를 이해하는 추천 시스템을 구현합니다.
+Chop-Chop은 그 일을 대신합니다. 반경과 필수 조건으로 식당을 좁히고, LLM이 리뷰를 읽어 상황에 맞는 3곳을 이유와 함께 알려줍니다.
 
-### 1.3 팀 구성 (Team Members)
+| 이렇게 입력하면 | 이렇게 처리합니다 |
+|---|---|
+| 반경 2km | 거리를 직접 계산해 밖에 있는 식당을 제외 |
+| 주차 가능 | 주차가 안 된다고 확인된 식당을 제외 |
+| "부모님 모시고 갈 조용한 곳" | 리뷰와 의미를 비교해 후보를 고르고, LLM이 최종 3곳을 선택 |
 
-<table>
-  <tr>
-    <td align="center"><img src="https://github.com/identicons/junsung.png" width="150px;" alt="전준성"/></td>
-    <td align="center"><img src="https://github.com/identicons/seunghun.png" width="150px;" alt="이승훈"/></td>
-    <td align="center"><img src="https://github.com/identicons/hyerin.png" width="150px;" alt="유혜린"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>전준성 (Leader)</b></td>
-    <td align="center"><b>이승훈 (AI Engineer)</b></td>
-    <td align="center"><b>유혜린 (Data Scientist)</b></td>
-  </tr>
-  <tr>
-    <td align="center">Full Stack & Architecture</td>
-    <td align="center">LLM Optimization & RAG</td>
-    <td align="center">Data Analysis & QA</td>
-  </tr>
-  <tr>
-    <td align="left">
-      • <b>RAG 파이프라인 아키텍처</b> 설계<br>
-      • React/FastAPI <b>풀스택 개발</b><br>
-      • Google Places API FieldMask 최적화<br>
-      • JWT 기반 로그인/회원가입 구현<br>
-      • 검색 로그 및 별점 DB 설계/구현<br>
-      • <b>개인화 별점 예측 시스템</b> 백엔드 연동<br>
-      • Git Flow 및 일정 총괄 관리
-    </td>
-    <td align="left">
-      • Llama-3 <b>모델 경량화(Quantization)</b><br>
-      • <b>KeyBERT</b> 리뷰 키워드 추출 구현<br>
-      • 하이브리드 필터링 알고리즘 개발<br>
-      • 임베딩 벡터 검색 최적화
-    </td>
-    <td align="left">
-      • <b>Yelp 데이터셋 분석</b> 및 속성 정의<br>
-      • 추천 시스템 <b>RMSE 지표</b> 관리<br>
-      • 프롬프트 엔지니어링 전략 수립<br>
-      • 데이터 전처리 파이프라인 구축
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/your-github-id">
-        <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/your-github-id">
-        <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/your-github-id">
-        <img src="https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white"/>
-      </a>
-    </td>
-  </tr>
-</table>
+<img src="docs/readme/screens.png" alt="로그인 화면과 검색 조건 입력 화면" />
 
-<br>
+### 주요 기능
 
-<br>
+- **상황으로 찾기**: 문장이나 키워드로 원하는 분위기를 말하면 됩니다
+- **필수 조건**: 주차, 단체석, 예스키즈존, 매장 식사, 채식
+- **추천 이유**: 3곳마다 왜 골랐는지 2~3문장으로 설명합니다
+- **내 예상 별점**: 내가 남긴 별점을 바탕으로 이 식당에 몇 점을 줄지 예측합니다
+- **마이페이지**: 지난 검색을 다시 보고 별점을 남기거나 기록을 지울 수 있습니다
 
-## 2. 핵심 기능 (Key Features)
+## 추천 파이프라인
 
-* **위치 기반 실시간 분석 (Real-time Location Analysis)**
-    * 사용자의 현재 좌표(Lat/Lng)를 기준으로 반경 내 식당을 실시간 탐색합니다.
-    * 영업 여부(Open Now), 브레이크 타임 등 최신 정보를 즉시 반영합니다.
+핵심은 **계산이 싼 필터로 먼저 좁히고, 비싼 LLM은 마지막 비교에만 쓰는 것**입니다.
 
-* **하이브리드 필터링 (Hybrid Filtering)**
-    * **Hard Filtering:** 주차 가능, 가격대, 카테고리 등 명확한 스펙은 메타데이터로 즉시 필터링.
-    * **Soft Filtering:** 리뷰 임베딩(Embedding) 유사도 검색을 통해 분위기, 감성 등 정성적 요소를 매칭.
+<img src="docs/readme/architecture.png" alt="추천 과정: 수집, 조건 필터, 후보 축소, LLM 리랭킹, 개인화" />
 
-* **LLM 기반 추천 근거 (AI Reasoning)**
-    * Quantized Llama-3 및 Gemini 모델이 리뷰 문맥을 분석합니다.
-    * 단순 리스트 나열이 아닌, **"왜 이 식당이 당신의 상황에 맞는지"**에 대한 설득력 있는 리포트를 제공합니다.
+### 1. 수집
 
-* **리뷰 키워드 추출 (Review Summarization)**
-    * **KeyBERT**를 활용해 수백 개의 리뷰에서 핵심 키워드(청결, 맛, 친절, 소음 등)를 추출하고 요약합니다.
+카테고리와 입력 문장으로 검색어를 만들어 Google Places에서 식당을 찾습니다. 검색어 하나로는 60곳까지만 나와서, 여러 검색어의 결과를 중복 없이 합쳐 150곳 안팎을 모읍니다. 미리 저장해 둔 데이터가 아니라 요청할 때마다 새로 가져옵니다.
 
-* **개인화 별점 예측 (Personalized Rating Prediction)**
-    * 사용자가 과거에 평가한 식당 이력을 기반으로, 새로운 식당에 대한 **예상 별점을 실시간으로 예측**합니다.
-    * Yelp 데이터셋으로 사전 학습된 **ItemEncoder 모델** (`item_encoder.pt`)을 활용하여 식당을 256차원 벡터로 인코딩합니다.
-    * 사용자별 평가 이력이 10개 이상 쌓이면 **Ridge 회귀 기반 개인화 예측**으로 전환되어 점점 정확해집니다.
-    * 이력이 부족한 신규 사용자도 글로벌 평균 + 식당 자체 특성 기반 **콜드스타트 fallback**으로 즉시 예측값을 제공합니다.
-    * 추천 결과 각 식당 옆에 **"내 예상 별점"** 으로 표시됩니다.
+### 2. 조건 필터
 
-<br>
+반경 밖의 식당과 필수 조건에 맞지 않는 식당을 뺍니다. Google이 주는 정보는 비어 있을 때가 많아서 세 가지로 나눠 봅니다.
 
-## 3. 시스템 아키텍처 (System Architecture)
+| 값 | 뜻 | 처리 |
+|:-:|---|---|
+| `1` | 있음 | 통과 |
+| `0` | 없음 | 제외 |
+| `-1` | 정보 없음 | 통과 |
 
-비용 효율적이고 반응 속도가 빠른 **검색 증강 생성(RAG)** 아키텍처를 채택했습니다.
+### 3. 후보 축소
+
+입력 문장과 식당 리뷰를 `ko-sroberta-multitask`로 임베딩해 의미가 얼마나 가까운지 계산합니다. 유사도가 0.15보다 낮으면 빼고, 나머지는 아래 점수로 상위 15곳을 고릅니다.
+
+```
+점수 = 0.60 × 리뷰 유사도 + 0.20 × 별점 + 0.15 × 인기 + 0.05 × 리뷰 수
+```
+
+인기는 리뷰 개수에 로그를 씌워, 리뷰가 수천 개인 유명 식당만 올라오지 않게 했습니다.
+
+### 4. LLM 리랭킹
+
+15곳의 이름, 평점, 주소, 리뷰를 Gemini에 한 번에 보여주고 3곳을 고르게 합니다. 하나씩 점수를 매기는 방식보다 호출이 적고, 식당끼리 비교할 수 있습니다. 답은 JSON으로 받습니다.
+
+```json
+{
+  "top3": [
+    { "rank": 1, "name": "식당명", "reason": "선정 이유 2~3문장" }
+  ]
+}
+```
+
+호출이 실패하거나 형식이 깨지면 3단계 점수 순으로 3곳을 보여줘, 서비스가 멈추지 않습니다.
+
+### 5. 개인화
+
+고른 3곳에 **내가 줄 것 같은 별점**을 붙입니다. 순서는 바꾸지 않습니다.
+
+```
+예상 별점 = 전체 평균 + 식당 편향 + 내 편향 + (내 취향 · 식당 특성)
+```
+
+- 식당 특성은 Yelp 리뷰로 학습한 인코더가 256차원 벡터로 만듭니다
+- 내 취향은 최근 별점으로 릿지 회귀를 풀어 요청할 때마다 계산합니다. 사용자마다 모델을 다시 학습하지 않습니다
+- 최근에 남긴 별점일수록 크게 반영합니다
+- 별점이 10개보다 적으면 전체 평균과 식당 편향만으로 예측합니다
+
+## 만들면서 부딪힌 문제
+
+<details open>
+<summary><b>주차 조건을 켜면 식당이 모두 사라졌다</b></summary>
+
+<br />
+
+- **문제**: 필수 조건을 선택하면 결과가 0개가 되는 경우가 있었습니다
+- **원인**: 주차 정보가 비어 있는 식당까지 "주차 불가"로 처리하고 있었습니다
+- **해결**: "없음"과 "정보 없음"을 나누고, 확실히 없는 곳만 제외했습니다. 단계마다 몇 곳이 왜 빠졌는지 로그도 남겼습니다
+- **결과**: 정보가 부족한 식당도 후보로 남고, 특정 식당이 빠진 이유를 바로 찾을 수 있게 됐습니다. 이 규칙은 [테스트](backend/tests/test_mapping_utils.py)로도 확인합니다
+
+</details>
+
+<details open>
+<summary><b>개인화를 넣었더니 예측이 더 나빠졌다</b></summary>
+
+<br />
+
+- **문제**: 취향 벡터까지 쓴 모델의 오차(RMSE 1.093)가, 사용자가 후한지 박한지만 반영한 단순한 모델(1.058)보다 컸습니다
+- **원인**: 별점 50개로 취향 값 256개를 추정하다 보니 과적합됐습니다
+- **해결**: 취향 벡터에만 정규화를 10배 강하게 걸었습니다
+- **결과**: 오차가 1.044로 줄어 비교한 모델 중 가장 정확해졌습니다 (1,000명 평가). 서비스 코드에는 아직 반영하기 전입니다
+
+</details>
+
+<details open>
+<summary><b>LLM이 식당 이름을 조금 다르게 답했다</b></summary>
+
+<br />
+
+- **문제**: LLM이 돌려준 이름이 원래 이름과 조금만 달라도 좌표와 주소를 찾을 수 없습니다
+- **해결**: 이름이 가장 비슷한 후보를 찾아 원래 정보와 연결했습니다
+- **남은 일**: 비슷한 이름이 없을 때 첫 번째 후보로 연결되는 문제가 있어, 이름 대신 후보 번호로 답하게 바꿀 예정입니다
+
+</details>
+
+## 논문으로 검증하기
+
+서비스를 만들고 나니 두 가지가 궁금했습니다. **좋은 식당은 어느 단계에서 놓칠까? 개인화를 순위에 섞으면 더 좋아질까?** 서비스에는 별점이 충분히 쌓이지 않아서, Yelp 공개 데이터로 같은 구조를 만들어 실험했습니다.
+
+> 전준성, 유혜린, 박동현. **「식당 추천에서의 상황 질의 기반 LLM 선택 및 평점 기반 개인화 분석」** KSC 2026. [논문 보기](https://drive.google.com/file/d/1cKNF9PayHIkkS7YF1T1bfldKXN1kU-vB/view?usp=sharing)
+
+**어떻게 평가했나**: 리뷰에서 동행자와 목적만 뽑아 질의를 만들고, 그 사람이 실제로 가서 높게 평가한 식당 1곳을 정답으로 삼았습니다. 정답이 새지 않도록 질의 30일 전까지 다른 사람이 쓴 리뷰만 LLM에 보여줬습니다. 사용자 219명으로 평가했습니다.
+
+### 발견 1. 병목은 LLM이 아니라 그 앞이었다
+
+<img src="docs/readme/bottleneck.png" alt="정답 식당이 남아 있는 비율: 후보 수집 후 92.7%, 후보 축소 후 45.2%, LLM 선택 후 25.1%" />
+
+정답이 들어 있는 15곳을 주면 LLM은 40.6%에서 정답을 3곳 안에 골랐습니다. 별점순(26.9%)보다 뚜렷하게 높습니다. 그런데 정답의 절반 이상은 그 15곳에 들지도 못했습니다.
+
+### 발견 2. LLM과 개인화는 섞지 말고 나눠야 했다
+
+| 구성 | 3곳 적중 (Hit@3) ↑ | 별점 오차 (RMSE) ↓ |
+|---|:-:|:-:|
+| **LLM은 선택, 개인화는 별점 (현재 구조)** | **0.251** | **1.031** |
+| LLM 결과를 개인화로 재정렬 | 0.219 | 1.031 |
+| LLM 제거 | 0.160 | 1.031 |
+| 개인화 제거 | 0.251 | 1.094 |
+
+LLM을 빼면 선택이, 개인화를 빼면 별점 예측이 나빠졌습니다. 개인화로 순서를 다시 매기면 적중률이 낮아지는 경향이 있었는데, 취향은 알아도 **지금 누구와 가는지는 모르기 때문**으로 보입니다.
+
+<sub>논문 실험은 Yelp 영어 데이터와 영어 임베딩 모델을 썼습니다. 서비스 환경에서의 성능과는 다를 수 있습니다.</sub>
+
+## 다음에 할 일
+
+- [ ] **후보 축소 개선**: 요청에 따라 "분위기 중심", "평점 중심"처럼 가중치를 다르게 적용
+- [ ] **다시 찾는 추천**: 후보가 요청과 맞지 않으면 원인을 보고 검색어를 바꿔 다시 탐색. 사용자가 정한 반경과 필수 조건은 바꾸지 않음
+- [ ] **되묻기**: 조건에 맞는 곳이 없으면 조건을 몰래 풀지 않고 사용자에게 물어보기
+- [ ] 논문에서 찾은 정규화 설정을 서비스에 반영
+
+## 느낀 점
+
+**전준성**
+
+> 처음에는 LLM만 잘 쓰면 추천이 좋아질 줄 알았습니다. 그런데 단계별로 재보니 정답의 절반 이상이 LLM에 닿기도 전에 사라지고 있었습니다. 결과가 아쉬울 때 눈에 띄는 모델부터 바꾸기보다, 어디서 틀리는지 먼저 재봐야 한다는 걸 배웠습니다.
+>
+> 비어 있는 값 하나를 잘못 다루면 식당이 전부 사라진다는 것도, 더 복잡한 모델이 단순한 모델보다 못할 수 있다는 것도 직접 겪고 나서야 알았습니다. 서비스를 만들며 생긴 질문을 논문까지 이어간 것이 가장 기억에 남습니다.
+
+## 기술 스택
+
+| 구분 | 사용한 것 |
+|---|---|
+| 화면 | React, Google Maps JavaScript API, Axios |
+| 서버 | FastAPI, SQLAlchemy, SQLite, JWT 쿠키 로그인 |
+| 추천 | Sentence-Transformers (`ko-sroberta-multitask`), Gemini |
+| 개인화 | PyTorch 식당 인코더, 릿지 회귀 (NumPy) |
+| 데이터 | Google Places API (New), Yelp Open Dataset |
+
+<details>
+<summary><b>API</b></summary>
+
+<br />
+
+| 메서드 | 경로 | 하는 일 |
+|---|---|---|
+| `POST` | `/register` · `/login` · `/logout` | 회원가입, 로그인, 로그아웃 |
+| `GET` | `/me` | 로그인한 사용자 확인 |
+| `POST` | `/recommend` | 조건과 문장으로 식당 3곳 추천 |
+| `POST` | `/suggest` | 추천한 식당의 내 예상 별점 |
+| `POST` | `/rate` | 별점 남기기 (1~5) |
+| `GET` | `/my-logs` | 내 검색 기록과 별점 |
+| `DELETE` | `/my-logs/{log_id}` | 검색 기록 삭제 |
+
+</details>
+
+<details>
+<summary><b>데이터베이스</b></summary>
+
+<br />
 
 ```mermaid
-graph TD
-    User([User Input]) -->|Location + Query| API[Google Maps API]
-    API -->|Real-time Data| PreProcess[Data Preprocessing]
-    PreProcess --> HardFilter{Hard Filtering}
-
-    subgraph Filtering Pipeline
-    HardFilter -->|Metadata Check| CandidateList[Candidate List]
-    CandidateList -->|Review Embedding| SoftFilter{Soft Filtering}
-    SoftFilter -->|Vector Similarity| TopK[Top-K Candidates]
-    end
-
-    TopK -->|Context Injection| LLM[LLM Reranking - Gemini]
-    LLM -->|Top 3 + Reason| Output([Final Recommendation])
-    Output -->|Save to DB| DB[(SQLite DB)]
-
-    DB -->|Rating History| Predictor[ItemEncoder + Ridge Regression]
-    Output -->|Candidate Stores| Predictor
-    Predictor -->|Predicted Rating per Store| Output
-
-    style HardFilter fill:#f9f,stroke:#333,stroke-width:2px
-    style SoftFilter fill:#bbf,stroke:#333,stroke-width:2px
-    style LLM fill:#dfd,stroke:#333,stroke-width:2px
-    style Predictor fill:#ffd,stroke:#333,stroke-width:2px
+erDiagram
+    users ||--o{ search_logs : "검색"
+    users ||--o{ restaurant_ratings : "평가"
+    search_logs ||--o{ restaurant_ratings : "추천 결과"
+    users {
+        int id PK
+        string username
+        string hashed_password
+    }
+    search_logs {
+        int id PK
+        int user_id FK
+        datetime searched_at
+        float radius_km
+        string user_detail
+        string stores
+    }
+    restaurant_ratings {
+        int id PK
+        int user_id FK
+        int search_log_id FK
+        string restaurant_name
+        int rating
+    }
 ```
-## 4. 개발 일정 (WBS)
 
-### 🗓️ 상세 업무 분담표 (Milestone)
+</details>
 
-| 기간 | 구분 | 담당자 | 상세 개발 내용 |
-| :---: | :---: | :---: | :--- |
-| **1주차**<br>(1/4~1/10) | **기획 &<br>기술 검증** | **전원** | - 아이디어 선정 및 시장 조사 (기존 지도 앱 분석)<br>- **Tech Spec 결정**: Google Maps API vs 네이버/카카오<br>- 아키텍처 설계: RAG 도입 여부 및 실시간성 검토 |
-| **2주차**<br>(1/11~1/17) | **초기 세팅** | **전준성** | - Git Organization 생성 및 레포지토리 초기화<br>- Frontend(React) 및 Backend(FastAPI) 보일러플레이트 구축 |
-| | | **이승훈** | - LLM 모델 선정(Llama-3 8B) 및 로컬 구동 테스트<br>- Quantization(양자화) 방법론 리서치 (AWQ vs QLoRA) |
-| **3주차**<br>(1/18~1/24) | **Core<br>알고리즘** | **전준성** | - Google Places API 연동 (FieldMask 최적화)<br>- 위치 기반 반경 검색 로직 구현 |
-| | | **이승훈** | - **KeyBERT** 기반 리뷰 키워드 추출 파이프라인 구현<br>- 임베딩 모델(SentenceTransformers) 테스트 |
-| | | **유혜린** | - **Yelp 오픈 데이터셋 분석** 및 카테고리 매핑<br>- 식당 속성(Attribute) 체계 확립 (Hard/Soft Filter 기준) |
-| **4주차**<br>(1/25~1/31) | **고도화 &<br>통합** | **전원** | - **하이브리드 필터링(Hybrid Filtering)** 로직 통합<br>- Backend API ↔ AI 모델 추론 파이프라인 연결 |
-| | | **전준성** | - 로그인/회원가입(JWT) 및 개인화 DB 스키마 설계 |
-| **5주차**<br>(2/1~2/7) | **UI/UX &<br>배포** | **전준성** | - 지도 UI 연동 및 추천 리포트 카드 디자인 구현<br>- 최종 디버깅 및 사용자 시나리오 테스트 |
+## 실행
 
-### Gantt Chart
-```mermaid
-gantt
-    title Chop-Chop 프로젝트 일정 (2026.01.04 ~ 2026.02.07)
-    dateFormat  YYYY-MM-DD
-    axisFormat  %m/%d
-    
-    section 기획 및 설계
-    아이디어 및 기술 스택 확정   :done, 2026-01-04, 7d
-    시스템 아키텍처 설계        :done, 2026-01-11, 7d
-
-    section AI 모델링
-    Llama-3 양자화 및 파인튜닝  :active, 2026-01-18, 14d
-    KeyBERT 리뷰 분석 구현     :active, 2026-01-20, 10d
-
-    section 데이터 & 백엔드
-    Yelp 데이터 분석 및 전처리  :done, 2026-01-18, 10d
-    Google Places API 연동    :done, 2026-01-15, 10d
-    하이브리드 필터링 구현      :crit, 2026-01-28, 10d
-
-    section 프론트엔드
-    UI/UX 프로토타입 개발      :2026-01-25, 10d
-    지도 및 리포트 화면 구현    :2026-02-01, 7d
-```
-<br>
-
-## 5. 기술 스택 (Tech Stack)
-
-| Category | Technologies |
-| :--- | :--- |
-| **AI / ML** | Gemini 2.0 Flash (LLM Reranking), SentenceTransformers (Embedding), PyTorch (ItemEncoder) |
-| **추천 모델** | Yelp 사전학습 ItemEncoder + Online Ridge Regression (개인화 별점 예측) |
-| **Data Source** | Google Places API (New), Yelp Open Dataset |
-| **Backend** | Python, FastAPI, SQLAlchemy, SQLite, JWT |
-| **Frontend** | React.js, Google Maps JS API, Axios |
-| **Collaboration** | Git, GitHub, Discord, Notion |
-
-<br>
-
-## 6. 기술적 고도화 및 트러블 슈팅
-
-### 6.1 Google Places API 비용 및 레이턴시 최적화
-- **문제 상황:** 식당 1개당 모든 데이터를 불러올 경우 API 비용이 과다하게 발생하고, 응답 속도가 느려지는 문제(Latency) 발생.
-- **해결:** `FieldMask`를 적극적으로 도입하여 필요한 데이터(ID, DisplayName, Rating, Summary)만 선별적으로 호출.
-- **성과:** API 호출 당 페이로드 크기 **70% 감소** 및 응답 속도 **0.5s 이내**로 단축.
-
-### 6.2 LLM 입력 토큰 제한과 비용 문제 해결
-- **문제 상황:** 수집된 리뷰 텍스트 전체를 LLM에 입력할 경우, Context Window 제한을 초과하거나 토큰 비용이 급증함.
-- **해결:** **KeyBERT**를 활용해 리뷰의 핵심 키워드(최대 20개)만 추출하여 LLM에 주입하는 전처리 파이프라인 구축.
-- **성과:** 토큰 사용량 **90% 절감** 및 추론 속도 개선.
-
-### 6.3 정성적 데이터 필터링의 한계 극복 (Hybrid Filtering)
-- **문제 상황:** "분위기 좋은"과 같은 추상적 쿼리는 단순 DB 필터링(Hard Filter)으로 검색이 불가능함.
-- **해결:** Yelp 데이터셋으로 학습된 속성 기준을 적용하여, 리뷰 텍스트를 벡터화(Embedding)하고 사용자 쿼리와의 **Cosine Similarity**를 계산하는 Soft Filtering 도입.
-- **성과:** 키워드가 정확히 일치하지 않아도 문맥상 유사한 식당을 추천하는 **Semantic Search** 구현.
-
-### 6.4 콜드스타트 문제 해결 (Cold Start Problem)
-- **문제 상황:** 신규 사용자는 별점 이력이 없어 개인화 추천이 불가능함.
-- **해결:** Yelp 전체 데이터 기반 글로벌 평균(`mu`)과 식당 자체의 item bias(`b_i`)를 합산하는 fallback 전략 적용. 별점 이력 10개 미만이면 자동으로 fallback 모드로 동작.
-- **성과:** 이력이 전혀 없는 신규 사용자도 즉시 예측값 제공. 이력이 쌓일수록 Ridge 회귀 기반 개인화 예측으로 자연스럽게 전환.
-
-### 6.5 사전학습 모델과 실시간 개인화의 결합
-- **문제 상황:** 모델을 사용자별로 재학습하면 비용과 시간이 과다하게 소요됨.
-- **해결:** Yelp 데이터로 사전학습된 `ItemEncoder` 모델의 가중치는 고정한 채, 사용자 이력만으로 **Ridge 회귀를 실시간 피팅**하여 개인 취향 벡터(`p_u`)를 계산.
-- **성과:** 모델 재학습 없이 요청마다 개인화된 예측값 제공. 최근 별점에 가중치를 더 부여하는 **시간 감쇠(time decay)** 적용으로 취향 변화에도 대응.
-
-<br>
-
-## 7. 화면 설계 (UI Design)
-
-| 메인 지도 화면 | 추천 결과 리포트 |
-| :---: | :---: |
-| *(스크린샷 예정)* | *(스크린샷 예정)* |
-| **로그인 / 회원가입** | **필터 설정 화면** |
-| *(스크린샷 예정)* | *(스크린샷 예정)* |
-
-<br>
-
-## 8. 프로젝트 구조
+Python 3.10 이상, Node.js, [Git LFS](https://git-lfs.com)가 필요합니다. 모델 파일(약 270MB)을 LFS로 받습니다.
 
 ```bash
-Chop-Chop/
-├── backend/
-│   ├── main.py              # FastAPI 앱, 전체 엔드포인트 (로그인/추천/별점/개인화 예측)
-│   ├── recommender.py       # Google Places 수집 → Hard/Soft 필터링 → 스코어링
-│   ├── llm_reranker.py      # Gemini 기반 Top 15 → Top 3 리랭킹
-│   ├── predictor.py         # ItemEncoder 기반 개인화 별점 예측 (유혜린 제공)
-│   ├── mapping_utils.py     # Google Places 속성 → Yelp 스타일 변환
-│   ├── item_encoder.pt      # 사전학습된 식당 인코더 모델 (유혜린 제공, Git LFS)
-│   ├── users.db             # SQLite DB (users, search_logs, restaurant_ratings)
-│   └── requirements.txt
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── App.js       # 메인 지도/추천/별점/예상별점 화면
-│   │   │   ├── MyPage.js    # 검색 이력 및 별점 이력 조회
-│   │   │   ├── Login.js     # 로그인
-│   │   │   └── Register.js  # 회원가입
-│   │   └── components/
-│   └── package.json
-└── README.md
+git lfs install
+git clone https://github.com/food-recommendation-service/Chop-Chop.git
+cd Chop-Chop
 ```
-## 9. 회고 (Retrospective)
 
-### **전준성 (Leader & Full Stack)**
-> 
-### **이승훈 (AI Model Engineer)**
-> 
-### **유혜린 (Data Scientist)**
->
+**서버**
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env          # 키를 채운 뒤 실행
+uvicorn main:app --reload
+```
+
+**화면** (새 터미널)
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env          # 키를 채운 뒤 실행
+npm start
+```
+
+`http://localhost:3000`에서 열립니다. Google Cloud에서 Places API (New)와 Maps JavaScript API를 켜야 합니다.
+
+## 레포 구성
+
+| 폴더 | 내용 |
+|---|---|
+| [`backend/`](backend) | FastAPI 서버, 추천 파이프라인, 별점 예측 모델 |
+| [`frontend/`](frontend) | React 화면. 지도 검색, 추천 결과, 마이페이지 |
+| [`experiments/`](experiments) | 별점 예측 모델의 개인화 효과와 Google 데이터 적용 실험 |
+
+## 개발 흐름
+
+PR을 열면 서버 검사와 화면 빌드가 돌고, Claude가 [리뷰 체크리스트](.claude/review-checklist.md)로 코드를 리뷰합니다. 댓글에 `@claude`를 부르면 다시 리뷰하거나 질문에 답합니다.
+
+## 팀
+
+| 이름 | 맡은 일 |
+|---|---|
+| 전준성 [@junsung-jeon](https://github.com/junsung-jeon) | 팀장. 추천 파이프라인, FastAPI 서버, React 화면, 로그인 · 검색 기록 |
+| 유혜린 [@hyeren22](https://github.com/hyeren22) | Yelp 데이터 분석, 별점 예측 모델 |
+
+<sub>서비스 개발 2026.01 ~ 2026.03 · 논문 2026.09 ~ 2026.12</sub>
