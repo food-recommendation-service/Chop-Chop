@@ -139,6 +139,11 @@ def main():
             visited = {r["business_id"] for r in users[uid] if r["date"] < t["date"]}
             if t["business_id"] in visited:
                 continue
+            # 그때 리뷰가 하나도 없던 정답은 어떤 방법으로도 못 찾으므로 제외 (논문과 같은 기준)
+            cutoff = (datetime.fromisoformat(t["date"]) - timedelta(days=GAP_DAYS)).isoformat(sep=" ")
+            if not con.execute("SELECT 1 FROM r WHERE b=? AND date<? AND u<>? LIMIT 1",
+                               (t["business_id"], cutoff, uid)).fetchone():
+                continue
             cands = collect(con, t, uid, visited, businesses, grid, opened, rng)
             if len(cands) > 15:
                 rows.append({"user": uid, "target": t["business_id"], "date": t["date"],
